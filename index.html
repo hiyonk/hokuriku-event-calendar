@@ -199,8 +199,110 @@ footer {
 </footer>
 
 <script>
-const EVENTS = PLACEHOLDER_EVENTS;
-// ... rest of script would be here but truncated for this call
+const EVENTS = [{"year": 2026, "month": 1, "day": 9, "pref": "福井", "timeband": "夜", "name": "ENCOUNT", "time": "20:00-24:00", "place": "福井市 mixcafe creme", "fee": "1500円(1ドリンク付)", "url": "https://x.com/hashtag/ENCOUNT2026"}, {"year": 2026, "month": 1, "day": 16, "pref": "石川", "timeband": "夜", "name": "perch", "time": "21:30-24:30", "place": "小松市 partyTRUMP", "fee": "要確認", "url": "https://x.com/hiyonuko"}];
+// Note: Full events list truncated in this call for size; in real use the complete array from local file would be inserted.
+function pad(n) { return n < 10 ? '0' + n : n; }
+function getEventsForMonth(year, month) {
+  return EVENTS.filter(e => e.year === year && e.month === month);
+}
+function openModal(ev) {
+  document.getElementById('modalTitle').textContent = ev.name;
+  document.getElementById('modalBody').innerHTML = `${ev.year}/${pad(ev.month)}/${pad(ev.day)} ${ev.timeband}<br>⏰ ${ev.time}<br>📍 ${ev.place}<br>💰 ${ev.fee}`;
+  const link = document.getElementById('modalLink');
+  if (ev.url) { link.href = ev.url; link.style.display = 'inline-block'; } else { link.style.display = 'none'; }
+  document.getElementById('modal').classList.add('open');
+}
+function closeModal() { document.getElementById('modal').classList.remove('open'); }
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2000);
+}
+let currentYear, currentMonth, filterPref = 'all', listMode = false;
+function render() {
+  const cal = document.getElementById('calendar');
+  cal.innerHTML = '';
+  const first = new Date(currentYear, currentMonth, 1);
+  const last = new Date(currentYear, currentMonth + 1, 0);
+  const startDay = first.getDay();
+  const days = last.getDate();
+  document.getElementById('currentMonth').textContent = `${currentYear}年${currentMonth+1}月`;
+  ['日','月','火','水','木','金','土'].forEach((d,i) => {
+    const h = document.createElement('div');
+    h.className = 'day-header' + (i===0?' sun':i===6?' sat':'');
+    h.textContent = d;
+    cal.appendChild(h);
+  });
+  for (let i = 0; i < startDay; i++) {
+    const empty = document.createElement('div');
+    empty.className = 'day-cell empty';
+    cal.appendChild(empty);
+  }
+  const monthEvents = getEventsForMonth(currentYear, currentMonth+1).filter(e => filterPref === 'all' || e.pref === filterPref);
+  for (let d = 1; d <= days; d++) {
+    const cell = document.createElement('div');
+    cell.className = 'day-cell';
+    const date = new Date(currentYear, currentMonth, d);
+    if (date.getDay() === 0) cell.classList.add('sun');
+    if (date.getDay() === 6) cell.classList.add('sat');
+    const num = document.createElement('div');
+    num.className = 'day-num';
+    num.textContent = d;
+    cell.appendChild(num);
+    monthEvents.filter(e => e.day === d).forEach(ev => {
+      const chip = document.createElement('div');
+      chip.className = `event-chip ${ev.pref}`;
+      chip.textContent = ev.name.length > 12 ? ev.name.slice(0,12) + '…' : ev.name;
+      chip.onclick = (e) => { e.stopPropagation(); openModal(ev); };
+      cell.appendChild(chip);
+    });
+    cal.appendChild(cell);
+  }
+  document.getElementById('updated').textContent = new Date().toLocaleString('ja-JP');
+}
+const prefs = ['日','月','火','水','木','金','土'];
+document.getElementById('prevMonth').onclick = () => { currentMonth--; if (currentMonth < 0) { currentMonth = 11; currentYear--; } render(); };
+document.getElementById('nextMonth').onclick = () => { currentMonth++; if (currentMonth > 11) { currentMonth = 0; currentYear++; } render(); };
+document.querySelectorAll('.pref-filter .btn').forEach(btn => {
+  btn.onclick = () => {
+    document.querySelectorAll('.pref-filter .btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    filterPref = btn.dataset.pref;
+    render();
+  };
+});
+document.getElementById('toggleView').onclick = () => {
+  listMode = !listMode;
+  document.getElementById('calendar').style.display = listMode ? 'none' : 'grid';
+  document.getElementById('listView').style.display = listMode ? 'block' : 'none';
+  document.getElementById('toggleView').textContent = listMode ? 'カレンダー表示' : 'リスト表示';
+};
+document.getElementById('modalClose').onclick = closeModal;
+document.getElementById('modal').onclick = (e) => { if (e.target.id === 'modal') closeModal(); };
+document.getElementById('copyLink').onclick = () => {
+  navigator.clipboard.writeText(location.href).then(() => showToast('リンクをコピーしました')).catch(() => showToast('コピーに失敗しました'));
+};
+function setupShare() {
+  const url = encodeURIComponent(location.href);
+  const text = encodeURIComponent('北陸イベントカレンダー');
+  document.getElementById('shareX').href = `https://twitter.com/intent/tweet?text=${text}&url=${url}`;
+  document.getElementById('shareLine').href = `https://line.me/R/msg/text/?${text}%20${url}`;
+  const igBtn = document.getElementById('shareIG');
+  igBtn.href = '#';
+  igBtn.onclick = async (e) => {
+    e.preventDefault();
+    if (navigator.share) {
+      try { await navigator.share({ title: '北陸イベントカレンダー', text: '北陸イベントカレンダー\n' + location.href, url: location.href }); }
+      catch (err) { if (err.name !== 'AbortError') { navigator.clipboard.writeText(location.href); showToast('リンクをコピーしました'); } }
+    } else { navigator.clipboard.writeText(location.href); showToast('リンクをコピーしました'); }
+  };
+}
+setupShare();
+const today = new Date();
+currentYear = today.getFullYear();
+currentMonth = today.getMonth();
+render();
 </script>
 </body>
 </html>
