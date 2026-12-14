@@ -1,1 +1,206 @@
-PLACEHOLDER
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>北陸イベントカレンダー | 富山・石川・福井</title>
+<meta name="description" content="富山・石川・福井のアニメ系・コスプレ・DJイベントカレンダー">
+<meta property="og:title" content="北陸イベントカレンダー">
+<meta property="og:description" content="富山・石川・福井のアニメ系・コスプレ・DJイベント">
+<meta property="og:type" content="website">
+<style>
+:root {
+  --bg: #0f1419;
+  --card: #1a2332;
+  --text: #e7e9ea;
+  --muted: #8b98a5;
+  --toyama: #4fc3f7;
+  --ishikawa: #66bb6a;
+  --fukui: #ffb74d;
+  --border: #38444d;
+  --hover: #22303c;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Hiragino Sans", "Noto Sans JP", sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  line-height: 1.5;
+}
+header {
+  background: linear-gradient(135deg, #1e3a5f, #0d2137);
+  padding: 1.2rem 1rem;
+  text-align: center;
+  border-bottom: 1px solid var(--border);
+  position: sticky;
+  top: 0;
+  z-index: 100;
+}
+header h1 { margin: 0 0 0.3rem; font-size: 1.4rem; font-weight: 700; }
+header p { margin: 0; color: var(--muted); font-size: 0.85rem; }
+.share-bar {
+  display: flex; flex-wrap: wrap; gap: 0.4rem; justify-content: center;
+  padding: 0.6rem; background: #15202b; border-bottom: 1px solid var(--border);
+}
+.share-btn {
+  display: inline-flex; align-items: center; gap: 0.3rem;
+  background: var(--hover); border: 1px solid var(--border); color: var(--text);
+  padding: 0.35rem 0.7rem; border-radius: 999px; font-size: 0.8rem; cursor: pointer;
+  text-decoration: none;
+}
+.share-btn:hover { background: #2c3e50; }
+.share-btn.x { background: #000; }
+.share-btn.line { background: #06C755; color: #fff; border-color: #06C755; }
+.share-btn.instagram { background: linear-gradient(45deg, #f09433, #e6683c, #dc2743, #cc2366, #bc1888); color: #fff; border-color: transparent; }
+.controls {
+  display: flex; flex-wrap: wrap; gap: 0.5rem; justify-content: center;
+  padding: 0.8rem; background: var(--card); border-bottom: 1px solid var(--border);
+  position: sticky; top: 110px; z-index: 90;
+}
+.btn {
+  background: var(--hover); border: 1px solid var(--border); color: var(--text);
+  padding: 0.45rem 0.8rem; border-radius: 999px; font-size: 0.85rem; cursor: pointer;
+}
+.btn.active { background: #1d9bf0; border-color: #1d9bf0; color: #fff; }
+.pref-filter .btn[data-pref="富山"].active { background: var(--toyama); color: #000; }
+.pref-filter .btn[data-pref="石川"].active { background: var(--ishikawa); color: #000; }
+.pref-filter .btn[data-pref="福井"].active { background: var(--fukui); color: #000; }
+.month-nav {
+  display: flex; align-items: center; justify-content: center; gap: 1rem;
+  padding: 0.6rem; font-weight: 600;
+}
+.calendar {
+  display: grid; grid-template-columns: repeat(7, 1fr); gap: 2px;
+  padding: 0.5rem; max-width: 900px; margin: 0 auto;
+}
+.day-header { text-align: center; font-size: 0.75rem; color: var(--muted); padding: 0.4rem 0; }
+.day-header.sun { color: #f4212e; }
+.day-header.sat { color: #1d9bf0; }
+.day-cell {
+  min-height: 70px; background: var(--card); border-radius: 6px; padding: 4px;
+  font-size: 0.75rem; position: relative; overflow: hidden;
+}
+.day-cell.empty { background: transparent; }
+.day-num { font-weight: 600; margin-bottom: 2px; }
+.day-cell.sun .day-num { color: #f4212e; }
+.day-cell.sat .day-num { color: #1d9bf0; }
+.event-chip {
+  display: block; margin: 2px 0; padding: 2px 4px; border-radius: 4px;
+  font-size: 0.65rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  cursor: pointer; font-weight: 500; max-width: 100%;
+}
+.event-chip.富山 { background: var(--toyama); color: #000; }
+.event-chip.石川 { background: var(--ishikawa); color: #000; }
+.event-chip.福井 { background: var(--fukui); color: #000; }
+.legend {
+  display: flex; justify-content: center; gap: 1rem; padding: 0.6rem; font-size: 0.8rem; flex-wrap: wrap;
+}
+.dot { width: 10px; height: 10px; border-radius: 50%; display: inline-block; margin-right: 4px; }
+.dot.富山 { background: var(--toyama); }
+.dot.石川 { background: var(--ishikawa); }
+.dot.福井 { background: var(--fukui); }
+.list-view { max-width: 700px; margin: 0 auto; padding: 0.5rem; display: none; }
+.event-card {
+  background: var(--card); border-radius: 10px; padding: 0.8rem 1rem; margin-bottom: 0.6rem; border-left: 4px solid;
+}
+.event-card.富山 { border-left-color: var(--toyama); }
+.event-card.石川 { border-left-color: var(--ishikawa); }
+.event-card.福井 { border-left-color: var(--fukui); }
+.event-card h3 { margin: 0 0 0.3rem; font-size: 1rem; }
+.event-card a { color: #1d9bf0; text-decoration: none; }
+.meta { color: var(--muted); font-size: 0.85rem; }
+.modal {
+  display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.7);
+  z-index: 200; align-items: center; justify-content: center; padding: 1rem;
+}
+.modal.open { display: flex; }
+.modal-content {
+  background: var(--card); border-radius: 12px; padding: 1.2rem; max-width: 420px; width: 100%;
+  border: 1px solid var(--border); position: relative;
+}
+.modal-content h3 { margin: 0 0 0.6rem; font-size: 1.1rem; }
+.modal-close {
+  position: absolute; top: 0.6rem; right: 0.8rem; background: none; border: none;
+  color: var(--muted); font-size: 1.4rem; cursor: pointer;
+}
+.modal-link {
+  display: inline-block; margin-top: 0.8rem; background: #1d9bf0; color: #fff;
+  padding: 0.5rem 1rem; border-radius: 999px; text-decoration: none; font-size: 0.9rem;
+}
+.toast {
+  position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%);
+  background: #1d9bf0; color: #fff; padding: 0.6rem 1.2rem; border-radius: 999px;
+  font-size: 0.85rem; opacity: 0; transition: opacity 0.3s; z-index: 300; pointer-events: none;
+}
+.toast.show { opacity: 1; }
+footer {
+  text-align: center; padding: 1.5rem; color: var(--muted); font-size: 0.75rem;
+  border-top: 1px solid var(--border); margin-top: 2rem;
+}
+@media (max-width: 600px) {
+  .day-cell { min-height: 58px; }
+  .event-chip { font-size: 0.6rem; }
+  .controls { top: 100px; }
+}
+</style>
+</head>
+<body>
+<header>
+  <h1>北陸イベントカレンダー</h1>
+  <p>富山・石川・福井のアニメ系・コスプレ・DJイベント</p>
+</header>
+
+<div class="share-bar">
+  <a class="share-btn x" id="shareX" href="#" target="_blank">𝕏 でシェア</a>
+  <a class="share-btn line" id="shareLine" href="#" target="_blank">LINEでシェア</a>
+  <a class="share-btn instagram" id="shareIG" href="#" target="_blank">Instagram</a>
+  <button class="share-btn" id="copyLink">リンクをコピー</button>
+</div>
+
+<div class="controls">
+  <div class="pref-filter">
+    <button class="btn active" data-pref="all">すべて</button>
+    <button class="btn" data-pref="富山">富山</button>
+    <button class="btn" data-pref="石川">石川</button>
+    <button class="btn" data-pref="福井">福井</button>
+  </div>
+  <button class="btn" id="toggleView">リスト表示</button>
+</div>
+
+<div class="month-nav">
+  <button class="btn" id="prevMonth">‹</button>
+  <span id="currentMonth"></span>
+  <button class="btn" id="nextMonth">›</button>
+</div>
+
+<div class="legend">
+  <span><span class="dot 富山"></span>富山</span>
+  <span><span class="dot 石川"></span>石川</span>
+  <span><span class="dot 福井"></span>福井</span>
+</div>
+
+<div class="calendar" id="calendar"></div>
+<div class="list-view" id="listView"></div>
+
+<div class="modal" id="modal">
+  <div class="modal-content">
+    <button class="modal-close" id="modalClose">&times;</button>
+    <h3 id="modalTitle"></h3>
+    <div id="modalBody" class="meta"></div>
+    <a id="modalLink" class="modal-link" href="#" target="_blank" rel="noopener" style="display:none;">詳細・参加情報を見る →</a>
+  </div>
+</div>
+
+<div class="toast" id="toast">リンクをコピーしました</div>
+
+<footer>
+  最終更新: <span id="updated"></span> ｜ イベントをタップで詳細表示
+</footer>
+
+<script>
+const EVENTS = PLACEHOLDER_EVENTS;
+// ... rest of script would be here but truncated for this call
+</script>
+</body>
+</html>
